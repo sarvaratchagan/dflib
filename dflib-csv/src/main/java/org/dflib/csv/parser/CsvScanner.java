@@ -1,5 +1,7 @@
 package org.dflib.csv.parser;
 
+import org.dflib.csv.exceptions.CsvBufferOverflowException;
+import org.dflib.csv.exceptions.CsvParseException;
 import org.dflib.csv.parser.context.DataSlice;
 import org.dflib.csv.parser.context.ParserContext;
 import org.dflib.csv.parser.format.LineBreak;
@@ -86,6 +88,12 @@ final class CsvScanner {
                 // keep the slice in sync with the (possibly compacted) buffer for the error reporting
                 ruleSlice.setFrom(lastParsePos);
             }
+        } catch (IOException e) {
+            throw new CsvParseException(
+                    "Unexpected error while scanning CSV",
+                    e
+            );
+        }
 
             if (!context.stopRequested()) {
                 eof(rule);
@@ -223,7 +231,11 @@ final class CsvScanner {
             // the buffer is full — grow
             int newSize = readBuffer.capacity() * 2;
             if (newSize > MAX_BUFFER_SIZE) {
-                throw new RuntimeException("Char buffer is too small to read a single value");
+                throw new CsvBufferOverflowException(
+                        "CSV field exceeds maximum supported size of "
+                                + MAX_BUFFER_SIZE
+                                + " characters"
+                );
             }
 
             CharBuffer newBuffer = CharBuffer.allocate(newSize);

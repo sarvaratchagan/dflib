@@ -7,6 +7,7 @@ import org.dflib.codec.Codec;
 import org.dflib.csv.parser.format.CsvFormat;
 import org.dflib.csv.parser.format.Quote;
 import org.dflib.csv.printer.CsvPrinter;
+import org.dflib.csv.exceptions.CsvWriteException;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -145,7 +146,10 @@ public class CsvSaver {
             Codec codec = this.codec != null ? this.codec : Codec.ofUri(file.getName()).orElse(null);
             doSave(df, out, codec);
         } catch (IOException e) {
-            throw new RuntimeException("Error writing CSV to " + file + ": " + e.getMessage(), e);
+            throw new CsvWriteException(
+                    "Error writing CSV to " + file,
+                    e
+            );
         }
     }
 
@@ -165,7 +169,10 @@ public class CsvSaver {
         try (out) {
             doSave(df, out, codec);
         } catch (IOException e) {
-            throw new RuntimeException("Error writing CSV: " + e.getMessage(), e);
+            throw new CsvWriteException(
+                    "Error writing CSV",
+                    e
+            );
         }
     }
 
@@ -177,7 +184,10 @@ public class CsvSaver {
         try {
             new CsvPrinter(format, printHeader).print(df, out);
         } catch (IOException e) {
-            throw new RuntimeException("Error writing CSV: " + e.getMessage(), e);
+            throw new CsvWriteException(
+                    "Error writing CSV",
+                    e
+            );
         }
     }
 
