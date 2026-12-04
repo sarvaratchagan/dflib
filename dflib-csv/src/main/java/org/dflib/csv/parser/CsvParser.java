@@ -77,21 +77,22 @@ public class CsvParser {
         try (Reader in = createReader(plainSrc)) {
             return parse(in);
         } catch (IOException e) {
-            throw new CsvReadException(
-                    "Error reading source: " + plainSrc.uri().orElse("?"),
-                    e
-            );
+            throw new CsvReadException("Error reading source: " + plainSrc.uri().orElse("?"), e);
         }
     }
 
     private Reader createReader(ByteSource src) throws IOException {
-        return config.checkByteOrderMark()
-                ? BOM.reader(src, config.encoding())
-                : createNonBomReader(src);
-    }
-
-    private Reader createNonBomReader(ByteSource src) {
-        return new InputStreamReader(src.stream(), config.encoding());
+        try {
+            return config.checkByteOrderMark()
+                    ? BOM.reader(src, config.encoding())
+                    : new InputStreamReader(src.stream(), config.encoding());
+        } catch (RuntimeException e) {
+            // ByteSource.stream() wraps I/O failures because its API does not declare IOException.
+            if (e.getCause() instanceof IOException cause) {
+                throw new CsvReadException(e.getMessage(), cause);
+            }
+            throw e;
+        }
     }
 
     /**

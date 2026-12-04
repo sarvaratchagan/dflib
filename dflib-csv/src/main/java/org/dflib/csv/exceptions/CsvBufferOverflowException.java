@@ -1,7 +1,7 @@
 package org.dflib.csv.exceptions;
 
 /**
- * Thrown when the CSV parser buffer capacity is exceeded.
+ * Thrown when a CSV record exceeds the scanner's character buffer limit.
  */
 public class CsvBufferOverflowException extends CsvParseException {
 

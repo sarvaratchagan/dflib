@@ -1,7 +1,7 @@
 package org.dflib.csv.exceptions;
 
 /**
- * Base exception for all CSV-related failures.
+ * Base exception for CSV parsing and I/O failures.
  */
 public class CsvException extends RuntimeException {
 
